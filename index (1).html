@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes the page responsive on mobile devices -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaTab</title>
+
+  <!-- Link the CSS file (no inline styles allowed anywhere in this file) -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Google Fonts: a clean display face for text, a monospace face for readouts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ============================================================
+       ANIMATED SPACE BACKGROUND
+       Several layered divs, each animated by a different CSS
+       animation in style.css: twinkling stars, slow drifting stars,
+       shooting stars, and a soft nebula glow. All aria-hidden
+       because they are purely decorative.
+       ============================================================ -->
+  <div class="stars-layer stars-twinkle" aria-hidden="true"></div>
+  <div class="stars-layer stars-drift" aria-hidden="true"></div>
+  <div class="nebula-glow" aria-hidden="true"></div>
+
+  <!-- Shooting stars: a few separate elements so they can fire
+       at different times/positions using animation-delay in CSS -->
+  <div class="shooting-star shooting-star-1" aria-hidden="true"></div>
+  <div class="shooting-star shooting-star-2" aria-hidden="true"></div>
+  <div class="shooting-star shooting-star-3" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       SETTINGS BUTTON
+       A gear icon button fixed in the corner. It toggles the
+       settings panel below via script.js (aria-expanded updates
+       automatically for screen readers).
+       ============================================================ -->
+  <button
+    id="settings-toggle"
+    class="settings-toggle"
+    type="button"
+    aria-label="Open settings"
+    aria-expanded="false"
+    aria-controls="settings-panel"
+  >
+    <!-- Simple gear icon drawn as inline SVG (not inline CSS/JS, just markup) -->
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M19.4 13a7.4 7.4 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-3.8l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.4 7.4 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h3.8l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4-2-1.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <!-- ============================================================
+       SETTINGS PANEL (glass sidebar)
+       Hidden by default; script.js toggles the "open" class.
+       Every control is a real form element so it's keyboard
+       accessible without any extra JS work.
+       ============================================================ -->
+  <aside id="settings-panel" class="settings-panel" aria-label="Settings" aria-hidden="true">
+
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button id="settings-close" class="settings-close" type="button" aria-label="Close settings">✕</button>
+    </div>
+
+    <!-- Clock format: 12-hour vs 24-hour -->
+    <section class="settings-group" aria-label="Clock format">
+      <h3 class="settings-label">Clock Format</h3>
+      <label class="settings-toggle-row">
+        <span>Use 12-hour clock</span>
+        <input type="checkbox" id="toggle-clock-format" class="settings-checkbox" />
+      </label>
+    </section>
+
+    <!-- Show/hide seconds on the clock -->
+    <section class="settings-group" aria-label="Seconds display">
+      <h3 class="settings-label">Show Seconds</h3>
+      <label class="settings-toggle-row">
+        <span>Display seconds</span>
+        <input type="checkbox" id="toggle-seconds" class="settings-checkbox" checked />
+      </label>
+    </section>
+
+    <!-- Accent color picker: each button stores its color in a data attribute -->
+    <section class="settings-group" aria-label="Accent color">
+      <h3 class="settings-label">Accent Color</h3>
+      <div class="accent-swatches" role="group" aria-label="Choose accent color">
+        <button class="accent-swatch" type="button" data-color="#3d8bff" style="--swatch-color:#3d8bff" aria-label="Blue accent"></button>
+        <button class="accent-swatch" type="button" data-color="#fc3d21" style="--swatch-color:#fc3d21" aria-label="Red accent"></button>
+        <button class="accent-swatch" type="button" data-color="#2ee6a6" style="--swatch-color:#2ee6a6" aria-label="Green accent"></button>
+        <button class="accent-swatch" type="button" data-color="#b06bff" style="--swatch-color:#b06bff" aria-label="Purple accent"></button>
+      </div>
+    </section>
+
+    <!-- Wallpaper picker: each button stores the image filename in a data attribute.
+         Add your own images to assets/wallpapers/ with these exact filenames. -->
+    <section class="settings-group" aria-label="Wallpaper">
+      <h3 class="settings-label">Wallpaper</h3>
+      <div class="wallpaper-grid" role="group" aria-label="Choose wallpaper">
+        <button class="wallpaper-option" type="button" data-wallpaper="earth.jpg">Earth</button>
+        <button class="wallpaper-option" type="button" data-wallpaper="moon.jpg">Moon</button>
+        <button class="wallpaper-option" type="button" data-wallpaper="mars.jpg">Mars</button>
+        <button class="wallpaper-option" type="button" data-wallpaper="galaxy.jpg">Galaxy</button>
+        <button class="wallpaper-option" type="button" data-wallpaper="nebula.jpg">Nebula</button>
+        <button class="wallpaper-option" type="button" data-wallpaper="rocket.jpg">Rocket</button>
+      </div>
+    </section>
+
+    <!-- Enable/disable background animations, for lower-end devices
+         or users who prefer reduced motion -->
+    <section class="settings-group" aria-label="Animations">
+      <h3 class="settings-label">Animations</h3>
+      <label class="settings-toggle-row">
+        <span>Enable background animations</span>
+        <input type="checkbox" id="toggle-animations" class="settings-checkbox" checked />
+      </label>
+    </section>
+
+  </aside>
+
+  <!-- A dimmed backdrop shown behind the settings panel when it's open,
+       clicking it closes the panel (handled in script.js) -->
+  <div id="settings-backdrop" class="settings-backdrop" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       MAIN PAGE CONTENT
+       ============================================================ -->
+  <main class="page">
+
+    <!-- Greeting -->
+    <header class="greeting-area">
+      <p class="eyebrow">MISSION CLOCK // NOVATAB</p>
+      <h1 id="greeting" class="greeting">👋 Good Evening, Viraj</h1>
+      <!-- Rotating motivational subtext, cycled by script.js -->
+      <p id="greeting-sub" class="greeting-sub">Ready to build something amazing today?</p>
+    </header>
+
+    <!-- Clock and date -->
+    <section class="clock-section" aria-label="Current time and date">
+      <div id="clock" class="clock">00:00:00</div>
+      <p id="date" class="date">Loading date...</p>
+    </section>
+
+    <!-- ============================================================
+         WEATHER CARD (glassmorphism upgrade)
+         Now includes feels-like temperature, humidity, and wind speed
+         in addition to the original icon/temp/city/description.
+         ============================================================ -->
+    <section class="weather-section" aria-label="Current weather">
+      <div class="weather-card glass-panel">
+
+        <div class="weather-main-row">
+          <div id="weather-icon" class="weather-icon">🌡️</div>
+          <div class="weather-primary">
+            <div id="weather-temp" class="weather-temp">--°C</div>
+            <div id="weather-city" class="weather-city">Locating...</div>
+            <div id="weather-desc" class="weather-desc">Fetching weather data</div>
+          </div>
+        </div>
+
+        <!-- Secondary stats row: feels-like, humidity, wind -->
+        <div class="weather-stats-row">
+          <div class="weather-stat">
+            <span class="weather-stat-label">Feels like</span>
+            <span id="weather-feelslike" class="weather-stat-value">--°C</span>
+          </div>
+          <div class="weather-stat">
+            <span class="weather-stat-label">Humidity</span>
+            <span id="weather-humidity" class="weather-stat-value">--%</span>
+          </div>
+          <div class="weather-stat">
+            <span class="weather-stat-label">Wind</span>
+            <span id="weather-wind" class="weather-stat-value">-- km/h</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SEARCH BAR (glass + glow upgrade)
+         ============================================================ -->
+    <section class="search-section" aria-label="Google search">
+      <form action="https://www.google.com/search" method="GET" class="search-form glass-panel">
+        <!-- Search icon sits inside the input row -->
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="text"
+          name="q"
+          id="search-input"
+          class="search-input"
+          placeholder="Search the web..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="search-button">Search</button>
+      </form>
+    </section>
+
+    <!-- ============================================================
+         QUICK LINKS (circular glass cards)
+         ============================================================ -->
+    <section class="quicklinks-section" aria-label="Quick links">
+      <div class="quicklinks-grid">
+
+        <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="quicklink-circle">
+          <svg class="quicklink-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="4" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10 9l6 3-6 3V9z" fill="currentColor"/>
+          </svg>
+          <span class="quicklink-label">YouTube</span>
+        </a>
+
+        <a href="https://chat.openai.com" target="_blank" rel="noopener noreferrer" class="quicklink-circle">
+          <svg class="quicklink-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5h16v10H9l-5 4V5z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span class="quicklink-label">ChatGPT</span>
+        </a>
+
+        <a href="https://mail.google.com" target="_blank" rel="noopener noreferrer" class="quicklink-circle">
+          <svg class="quicklink-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M3 6l9 7 9-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="quicklink-label">Gmail</span>
+        </a>
+
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="quicklink-circle">
+          <svg class="quicklink-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M8 18l-3-3 3-3M16 12l3 3-3 3M14 7l-4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="quicklink-label">GitHub</span>
+        </a>
+
+        <a href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="quicklink-circle">
+          <svg class="quicklink-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 3h6l7 12-3 6H5l-3-6L9 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M9 3l7 12M5 15h14" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span class="quicklink-label">Drive</span>
+        </a>
+
+        <a href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" class="quicklink-circle">
+          <svg class="quicklink-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M7 10c4-1 8-0.5 11 1.2M7.5 13c3-0.8 6.5-0.4 9 1M8 16c2.5-0.6 5-0.3 7 0.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="quicklink-label">Spotify</span>
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="site-footer">
+    <p>Made with ❤️ for Hack Club Stardance</p>
+  </footer>
+
+  <!-- Link the JavaScript file at the end of the body so the HTML loads first -->
+  <script src="script.js"></script>
+</body>
+</html>
